@@ -378,23 +378,26 @@ export default function SuppliersPage() {
         });
       }
 
+      const purchaseItemPayload: any = {
+        productId: targetProductId,
+        productName: targetProductName,
+        qty: Number(purchaseQty),
+        buyingPrice: Number(purchaseBuyingPrice),
+        total: totalBill,
+        destinationLocation: purchaseDestination,
+      };
+
+      if (isWeight && typeof finalWeight === "number") {
+        purchaseItemPayload.weight = finalWeight;
+        purchaseItemPayload.totalWeight = finalWeight;
+      }
+
       await addSupplierPurchase(ownerId, {
         supplierId: sup.id,
         supplierName: sup.name,
-        items: [
-          {
-            productId: targetProductId,
-            productName: targetProductName,
-            qty: Number(purchaseQty),
-            weight: finalWeight,
-            totalWeight: finalWeight,
-            buyingPrice: Number(purchaseBuyingPrice),
-            total: totalBill,
-            destinationLocation: purchaseDestination,
-          },
-        ],
+        items: [purchaseItemPayload],
         totalAmount: totalBill,
-        paidAmount: Number(purchasePaidAmount),
+        paidAmount: Number(purchasePaidAmount) || 0,
       });
 
       toast.success(

@@ -25,6 +25,24 @@ import {
   setCached,
 } from "./offlineStorage";
 
+export const stripUndefined = <T>(obj: T): T => {
+  if (Array.isArray(obj)) {
+    return obj
+      .filter((item) => item !== undefined)
+      .map((item) => stripUndefined(item)) as unknown as T;
+  }
+  if (obj !== null && typeof obj === "object" && !(obj instanceof Date)) {
+    const cleaned: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(obj)) {
+      if (value !== undefined) {
+        cleaned[key] = stripUndefined(value);
+      }
+    }
+    return cleaned as unknown as T;
+  }
+  return obj;
+};
+
 export const listSuppliers = async (ownerId: string, forceRefresh = false): Promise<Supplier[]> => {
   const cacheKey = cacheKeys.suppliers(ownerId);
   const isOnline = typeof navigator !== "undefined" ? navigator.onLine : true;
@@ -164,11 +182,14 @@ export const addSupplierPurchase = async (
 
 
 ): Promise<string> => {
-  const purchaseRef = await addDoc(collection(db, "supplier_purchases"), {
-    ownerId,
-    ...purchase,
-    date: new Date().toISOString(),
-  });
+  const purchaseRef = await addDoc(
+    collection(db, "supplier_purchases"),
+    stripUndefined({
+      ownerId,
+      ...purchase,
+      date: new Date().toISOString(),
+    })
+  );
 
   const unpaid = purchase.totalAmount - (purchase.paidAmount || 0);
 
